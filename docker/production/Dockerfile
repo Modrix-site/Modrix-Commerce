@@ -23,8 +23,10 @@ RUN apk add --no-cache icu-libs libzip libpng libjpeg-turbo freetype nginx super
 
 WORKDIR /var/www/html
 
-# Dependencies and the front-end build. Node is only in this stage.
-FROM base AS build
+# Dependencies and the front-end build. Node is only in this stage. Its output (vendor/ is
+# pure PHP, public/build is static files) does not depend on the CPU, so it runs once on the
+# builder's own platform: the front-end tools' native binaries crash under ARM emulation.
+FROM --platform=$BUILDPLATFORM base AS build
 
 RUN apk add --no-cache nodejs npm git unzip
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
